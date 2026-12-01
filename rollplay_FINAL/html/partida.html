@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>RollPlay - Partida</title>
+  <script type="text/javascript" src="../js/jquery.js"></script>
+  <script type="text/javascript" src="../js/partida.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="../css/estilosPartida.css">
+  <link rel="stylesheet" href="../css/estilosHeader.css">
+  <script type="text/javascript" src="../js/header.js"></script>
+<style>
+.mapa-combate-hidden { display:none !important; }
+.mapa-combate-visible { display:flex !important; align-items:center; justify-content:center; flex-direction:column; }
+</style>
+</head>
+<body>
+
+  <header>
+  <a href="../index.html" class="header-title">⚔ RollPlay</a>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <span style="font-family:'Cinzel',serif; font-size:13px; color:var(--text-muted,#8a7d5a); letter-spacing:1px;" id="nombre-campana">Cargando...</span>
+    <span style="font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px; padding:3px 10px; border-radius:20px; background:rgba(201,168,76,0.12); color:#c9a84c; border:1px solid rgba(201,168,76,0.3);" id="estado-partida">En espera</span>
+    <span id="codigo-partida" style="display:none; font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px; padding:3px 12px; border-radius:20px; background:rgba(201,168,76,0.08); color:var(--text-muted,#8a7d5a); border:1px solid rgba(201,168,76,0.2); cursor:help;" title="Código de acceso de la partida"></span>
+  </div>
+
+  <div class="header-user-wrapper">
+    <button class="header-user-btn" id="header-user-btn" type="button">
+      <div class="header-avatar">
+        <span class="header-avatar-inicial" id="header-avatar-inicial">?</span>
+        <img id="header-avatar-img" src="" alt="Avatar" style="display:none;">
+      </div>
+      <span class="header-nombre" id="header-nombre">Cargando...</span>
+      <i class="ti ti-chevron-down header-chevron"></i>
+    </button>
+
+    <div class="user-menu" id="user-menu">
+      <div class="menu-user-info">
+        <div class="menu-avatar">
+          <span class="menu-avatar-inicial" id="menu-avatar-inicial">?</span>
+          <img id="menu-avatar-img" src="" alt="Avatar" style="display:none;">
+        </div>
+        <span class="menu-nombre" id="menu-nombre">Cargando...</span>
+      </div>
+      <div class="menu-items">
+        <a class="menu-item" href="cofiguracion.html">
+          <i class="ti ti-settings"></i> Configuración
+        </a>
+        <a class="menu-item" href="registroPartidas.html">
+          <i class="ti ti-layout-grid"></i> Mis partidas
+        </a>
+        <div class="menu-divider"></div>
+        <a class="menu-item danger" href="#" onclick="$.post('../php/cerrarSesion.php', function(){ window.location.href='../index.html'; }); return false;">
+          <i class="ti ti-logout"></i> Cerrar sesión
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <div class="partida-layout" style="height:calc(100vh - 52px); min-height:0;">
+
+    <!-- CHAT -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <i class="ti ti-message-circle"></i> Chat
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+
+      <!-- Jugadores conectados -->
+      <div class="jugadores-lista">
+        <p class="jugadores-titulo">Jugadores</p>
+        <div id="jugadores-lista"></div>
+      </div>
+
+      <!-- Input mensaje -->
+      <div class="chat-input-area">
+        <input type="text" id="mensaje-input" placeholder="Escribe un mensaje...">
+        <button class="btn-send" id="btn-enviar" onclick="enviarMensaje()">
+          <i class="ti ti-send"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL DERECHO -->
+    <div class="right-panel">
+
+      <!-- MAPA -->
+      <div class="map-area" id="map-area">
+        <div class="map-placeholder" id="map-placeholder">
+          <i class="ti ti-map-2"></i>
+          Sin mapa cargado
+        </div>
+        <img id="map-img" src="" alt="Mapa" style="display:none;">
+      </div>
+
+      <!-- BOTONES MASTER -->
+      <div class="acciones" id="acciones-master" style="display:none;">
+        <button class="btn-accion" id="btn-crear-enemigo" onclick="abrirCrearEnemigo()">
+          <i class="ti ti-sword"></i> Crear enemigo
+        </button>
+        <button class="btn-accion" id="btn-invocar-enemigo" onclick="abrirInvocarEnemigo()">
+          <i class="ti ti-ghost"></i> Invocar enemigo
+        </button>
+        <button class="btn-accion" id="btn-activar-tirada" onclick="abrirTirada()">
+          <i class="ti ti-dice"></i> Activar tirada
+        </button>
+        <button class="btn-accion" id="btn-insertar-mapa" onclick="document.getElementById('input-mapa').click()">
+          <i class="ti ti-upload"></i> Insertar mapa
+        </button>
+        <input type="file" id="input-mapa" accept="image/*" onchange="subirMapa()" style="display:none;">
+        <button class="btn-accion" id="btn-cambiar-estado" onclick="cambiarEstado()">
+          <i class="ti ti-player-play"></i> Cambiar estado
+        </button>
+        <button class="btn-accion" id="btn-iniciar-combate" onclick="iniciarCombate()">
+          <i class="ti ti-sword"></i> Iniciar combate
+        </button>
+        <button class="btn-accion" id="btn-siguiente-turno" onclick="siguienteTurno()" style="display:none;">
+          <i class="ti ti-player-skip-forward"></i> Siguiente turno
+        </button>
+        <button type="button" class="btn-accion" id="btn-ver-mapa-master" onclick="toggleMapaCombate()" style="display:none;">
+          <i class="ti ti-layout-board"></i> Ver mapa combate
+        </button>
+        <button class="btn-accion" id="btn-dar-xp" onclick="abrirXP()">
+          <i class="ti ti-star"></i> Dar experiencia
+        </button>
+        <button class="btn-accion danger" id="btn-expulsar" onclick="abrirExpulsar()">
+          <i class="ti ti-user-x"></i> Expulsar jugador
+        </button>
+        <button class="btn-accion danger" id="btn-terminar-combate" onclick="terminarCombate()" style="display:none;">
+          <i class="ti ti-sword-off"></i> Terminar combate
+        </button>
+      </div>
+
+      <!-- BOTONES JUGADOR -->
+      <div class="acciones" id="acciones-jugador" style="display:none;">
+        <select id="select-dado" style="background:var(--dark2); border:1px solid var(--border); border-radius:4px; padding:6px 10px; color:var(--text); font-family:Cinzel,serif; font-size:10px;">
+          <option value="d4">d4</option>
+          <option value="d6">d6</option>
+          <option value="d8">d8</option>
+          <option value="d10">d10</option>
+          <option value="d12">d12</option>
+          <option value="d20" selected>d20</option>
+          <option value="d100">d100</option>
+        </select>
+        <button type="button" class="btn-accion" id="btn-ver-mapa-combate" onclick="toggleMapaCombate()" style="display:none;">
+          <i class="ti ti-sword"></i> Ver combate
+        </button>
+        <button class="btn-tirada" id="btn-tirada" disabled onclick="tirarDado()">
+          <i class="ti ti-dice"></i> Tirar dado
+        </button>
+        <button class="btn-accion" id="btn-ficha" onclick="abrirFicha()">
+          <i class="ti ti-shield"></i> Mi ficha
+        </button>
+        <button class="btn-accion danger" id="btn-abandonar" onclick="abandonarPartida()">
+          <i class="ti ti-door-exit"></i> Abandonar partida
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANEL CREAR ENEMIGO (oculto por defecto)
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-crear-enemigo" style="display:none;">
+    <div class="panel-modal">
+      <div class="panel-header">
+        <span>⚔ Crear enemigo</span>
+        <button class="panel-close" id="cerrar-crear-enemigo" onclick="cerrarCrearEnemigo()">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="row">
+          <div class="field">
+            <label class="field-label">Nombre</label>
+            <input type="text" id="e-nombre" placeholder="Goblin, Dragón...">
+          </div>
+          <div class="field">
+            <label class="field-label">Tipo</label>
+            <input type="text" id="e-tipo" placeholder="Bestia, Humanoide...">
+          </div>
+        </div>
+
+        <div class="row" style="grid-template-columns: repeat(3,1fr);">
+          <div class="field">
+            <label class="field-label">Fuerza</label>
+            <input type="number" id="e-fuerza" value="10" min="1" max="30">
+          </div>
+          <div class="field">
+            <label class="field-label">Destreza</label>
+            <input type="number" id="e-destreza" value="10" min="1" max="30">
+          </div>
+          <div class="field">
+            <label class="field-label">Constitución</label>
+            <input type="number" id="e-constitucion" value="10" min="1" max="30">
+          </div>
+          <div class="field">
+            <label class="field-label">Inteligencia</label>
+            <input type="number" id="e-inteligencia" value="10" min="1" max="30">
+          </div>
+          <div class="field">
+            <label class="field-label">Sabiduría</label>
+            <input type="number" id="e-sabiduria" value="10" min="1" max="30">
+          </div>
+          <div class="field">
+            <label class="field-label">Carisma</label>
+            <input type="number" id="e-carisma" value="10" min="1" max="30">
+          </div>
+        </div>
+
+        <div class="row" style="grid-template-columns: repeat(4,1fr);">
+          <div class="field">
+            <label class="field-label">Nivel/DG</label>
+            <input type="number" id="e-nivel" value="1" min="1">
+          </div>
+          <div class="field">
+            <label class="field-label">Vida máx.</label>
+            <input type="number" id="e-vida" value="10" min="1">
+          </div>
+          <div class="field">
+            <label class="field-label">CA</label>
+            <input type="number" id="e-ca" value="10" min="1">
+          </div>
+          <div class="field">
+            <label class="field-label">Velocidad</label>
+            <input type="number" id="e-velocidad" value="30" min="0">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label class="field-label">Bono ataque</label>
+            <input type="number" id="e-bono-ataque" value="0">
+          </div>
+          <div class="field">
+            <label class="field-label">Daño</label>
+            <input type="text" id="e-dano" placeholder="1d6+2">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Habilidades</label>
+          <textarea id="e-habilidades" placeholder="Habilidades especiales del enemigo..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Descripción</label>
+          <textarea id="e-descripcion" placeholder="Notas del master..."></textarea>
+        </div>
+
+        <p id="error-enemigo" class="error-msg"></p>
+
+        <div class="panel-actions">
+          <button class="btn-secondary" id="cancelar-crear-enemigo" onclick="cerrarCrearEnemigo()">Cancelar</button>
+          <button class="btn-primary btn-sm" id="btn-guardar-enemigo" onclick="guardarEnemigo()">GUARDAR ENEMIGO</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANEL INVOCAR ENEMIGO (oculto por defecto)
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-invocar-enemigo" style="display:none;">
+    <div class="panel-modal panel-modal-sm">
+      <div class="panel-header">
+        <span>👻 Invocar enemigo</span>
+        <button class="panel-close" id="cerrar-invocar-enemigo" onclick="cerrarInvocarEnemigo()">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label class="field-label">Selecciona un enemigo</label>
+          <select id="select-enemigo" onchange="previewEnemigo()">
+            <option disabled selected>Elige un enemigo...</option>
+          </select>
+        </div>
+
+        <!-- Stats del enemigo seleccionado -->
+        <div id="preview-enemigo" style="display:none;">
+          <div class="enemigo-stats">
+            <span id="prev-vida"></span>
+            <span id="prev-ca"></span>
+            <span id="prev-ataque"></span>
+            <span id="prev-dano"></span>
+          </div>
+          <p id="prev-habilidades" class="field-hint"></p>
+        </div>
+
+        <p id="error-invocar" class="error-msg"></p>
+
+        <div class="panel-actions">
+          <button class="btn-secondary" id="cancelar-invocar-enemigo" onclick="cerrarInvocarEnemigo()">Cancelar</button>
+          <button class="btn-primary btn-sm" id="btn-invocar" onclick="invocarEnemigo()">INVOCAR</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       PANEL ACTIVAR TIRADA (MASTER)
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-tirada" style="display:none;">
+    <div class="panel-modal panel-modal-sm">
+      <div class="panel-header">
+        <span>🎲 Activar tirada</span>
+        <button class="panel-close" id="cerrar-tirada" onclick="cerrarTirada()">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label class="field-label">Tipo de tirada</label>
+          <select id="tirada-tipo" onchange="cambiarTipoTirada()">
+            <option disabled selected>Elige un tipo...</option>
+            <option value="evento">🎲 Evento / Habilidad</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Dado</label>
+          <select id="tirada-dado">
+            <option value="d4">d4</option>
+            <option value="d6">d6</option>
+            <option value="d8">d8</option>
+            <option value="d10">d10</option>
+            <option value="d12">d12</option>
+            <option value="d20" selected>d20</option>
+            <option value="d100">d100</option>
+          </select>
+        </div>
+
+        <!-- Solo visible para eventos -->
+        <div class="field" id="campo-caracteristica" style="display:none;">
+          <label class="field-label">Característica</label>
+          <select id="tirada-caracteristica">
+            <option value="fuerza">Fuerza</option>
+            <option value="destreza">Destreza</option>
+            <option value="constitucion">Constitución</option>
+            <option value="inteligencia">Inteligencia</option>
+            <option value="sabiduria">Sabiduría</option>
+            <option value="carisma">Carisma</option>
+          </select>
+        </div>
+
+        <div class="field" id="campo-cd" style="display:none;">
+          <label class="field-label">Clase de Dificultad (CD)</label>
+          <select id="tirada-cd">
+            <option value="5">5 — Muy fácil</option>
+            <option value="10">10 — Fácil</option>
+            <option value="15" selected>15 — Mediana</option>
+            <option value="20">20 — Difícil</option>
+            <option value="25">25 — Muy difícil</option>
+            <option value="30">30 — Casi imposible</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Objetivo</label>
+          <select id="tirada-objetivo">
+            <option value="">Todos los jugadores</option>
+          </select>
+        </div>
+
+        <p id="error-tirada-panel" class="error-msg"></p>
+
+        <div class="panel-actions">
+          <button class="btn-secondary" id="cancelar-tirada" onclick="cerrarTirada()">Cancelar</button>
+          <button class="btn-primary btn-sm" id="btn-confirmar-tirada" onclick="activarTirada()">ACTIVAR TIRADA</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANEL DAR EXPERIENCIA
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-xp" style="display:none;">
+    <div class="panel-modal panel-modal-sm">
+      <div class="panel-header">
+        <span>⭐ Dar experiencia</span>
+        <button class="panel-close" id="cerrar-xp" onclick="cerrarXP()">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label class="field-label">Puntos de experiencia</label>
+          <input type="number" id="xp-input" min="1" placeholder="Ej: 300">
+          <span class="field-hint">Se repartira entre todos los jugadores de la partida</span>
+        </div>
+
+        <p id="error-xp" class="error-msg"></p>
+
+        <div class="panel-actions">
+          <button class="btn-secondary" id="cancelar-xp" onclick="cerrarXP()">Cancelar</button>
+          <button class="btn-primary btn-sm" id="btn-confirmar-xp" onclick="darExperiencia()">DAR XP</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANEL ORDEN DE INICIATIVA
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-iniciativa" style="display:none;">
+    <div class="panel-modal panel-modal-sm">
+      <div class="panel-header">
+        <span>⚔ Orden de iniciativa</span>
+        <button class="panel-close" onclick="cerrarIniciativa()">✕</button>
+      </div>
+      <div class="panel-body">
+        <div id="lista-iniciativa"></div>
+        <div class="panel-actions" style="margin-top:16px;">
+          <button class="btn-secondary" onclick="cerrarIniciativa()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANEL EXPULSAR JUGADOR
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-expulsar" style="display:none;">
+    <div class="panel-modal panel-modal-sm">
+      <div class="panel-header">
+        <span>⚠ Expulsar jugador</span>
+        <button class="panel-close" id="cerrar-expulsar" onclick="cerrarExpulsar()">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label class="field-label">Selecciona un jugador</label>
+          <select id="select-expulsar">
+            <option disabled selected>Elige un jugador...</option>
+          </select>
+        </div>
+
+        <p id="error-expulsar" class="error-msg"></p>
+
+        <div class="panel-actions">
+          <button class="btn-secondary" id="cancelar-expulsar" onclick="cerrarExpulsar()">Cancelar</button>
+          <button class="btn-primary btn-sm" id="btn-confirmar-expulsar" onclick="expulsarJugador()" style="background:var(--danger);">EXPULSAR</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANEL FICHA DEL PERSONAJE
+       ══════════════════════════════════════ -->
+  <div class="panel-overlay" id="panel-ficha" style="display:none;">
+    <div class="panel-modal">
+      <div class="panel-header">
+        <span>🧙 Ficha del personaje</span>
+        <button class="panel-close" onclick="cerrarFicha()">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <!-- Info básica -->
+        <div style="display:flex; gap:16px; align-items:baseline; margin-bottom:4px;">
+          <span id="ficha-nombre" style="font-family:'Cinzel',serif; font-size:20px; color:var(--gold);"></span>
+          <span id="ficha-raza" style="font-size:13px; color:var(--text-muted);"></span>
+          <span id="ficha-clase" style="font-size:13px; color:var(--text-muted);"></span>
+          <span style="font-size:12px; color:var(--text-muted);">Niv. <span id="ficha-nivel"></span></span>
+        </div>
+
+        <!-- Combate -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px;">
+          <div class="combat-stat">
+            <span class="combat-label">❤ Vida</span>
+            <span id="ficha-vida" class="combat-val"></span>
+          </div>
+          <div class="combat-stat">
+            <span class="combat-label">🛡 CA</span>
+            <span id="ficha-ca" class="combat-val"></span>
+          </div>
+          <div class="combat-stat">
+            <span class="combat-label">💨 Velocidad</span>
+            <span id="ficha-velocidad" class="combat-val"></span>
+          </div>
+        </div>
+
+        <!-- Actualizar vida -->
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:16px; padding:10px; background:var(--dark3); border-radius:4px; border:1px solid var(--border);">
+          <span style="font-family:'Cinzel',serif; font-size:10px; color:var(--text-muted); letter-spacing:1px;">ACTUALIZAR VIDA</span>
+          <input type="number" id="ficha-vida-input" style="width:80px; text-align:center;" min="0">
+          <input type="hidden" id="ficha-id-personaje">
+          <button class="panel-close" style="background:var(--gold); color:var(--dark); border-radius:4px; padding:6px 12px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px;" onclick="actualizarVida()">GUARDAR</button>
+        </div>
+
+        <!-- Características -->
+        <div class="section-label" style="margin-bottom:10px;">Características</div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px;">
+          <div class="stat-ficha"><span class="stat-ficha-label">Fuerza</span><span id="ficha-fuerza" class="stat-ficha-val"></span></div>
+          <div class="stat-ficha"><span class="stat-ficha-label">Destreza</span><span id="ficha-destreza" class="stat-ficha-val"></span></div>
+          <div class="stat-ficha"><span class="stat-ficha-label">Constitución</span><span id="ficha-constitucion" class="stat-ficha-val"></span></div>
+          <div class="stat-ficha"><span class="stat-ficha-label">Inteligencia</span><span id="ficha-inteligencia" class="stat-ficha-val"></span></div>
+          <div class="stat-ficha"><span class="stat-ficha-label">Sabiduría</span><span id="ficha-sabiduria" class="stat-ficha-val"></span></div>
+          <div class="stat-ficha"><span class="stat-ficha-label">Carisma</span><span id="ficha-carisma" class="stat-ficha-val"></span></div>
+        </div>
+
+        <!-- Inventario -->
+        <div class="section-label" style="margin-bottom:10px;">Inventario</div>
+        <div id="ficha-inventario" style="margin-bottom:12px; max-height:140px; overflow-y:auto;"></div>
+
+        <!-- Imagen del personaje -->
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+          <div id="ficha-avatar" style="width:56px; height:56px; border-radius:50%; background:var(--dark3); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+            <span id="ficha-avatar-inicial" style="font-family:'Cinzel',serif; font-size:22px; color:var(--gold);">?</span>
+            <img id="ficha-avatar-img" src="" style="display:none; width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div style="flex:1;">
+            <input type="file" id="input-imagen-personaje" accept="image/jpeg,image/png,image/webp" style="font-size:11px; color:var(--text-muted);">
+            <button onclick="subirImagenPersonaje()" style="margin-top:4px; background:var(--dark2); border:1px solid var(--border); border-radius:4px; padding:4px 10px; color:var(--text-muted); font-family:'Cinzel',serif; font-size:9px; cursor:pointer; letter-spacing:1px;">SUBIR IMAGEN</button>
+          </div>
+        </div>
+
+        <!-- Añadir objeto -->
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="nuevo-objeto-nombre" placeholder="Nombre del objeto..." style="flex:1;">
+          <input type="number" id="nuevo-objeto-cantidad" value="1" min="1" style="width:60px; text-align:center;">
+          <button onclick="añadirObjeto()" style="background:var(--dark2); border:1px solid var(--border); border-radius:4px; padding:8px 12px; color:var(--text-muted); font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; cursor:pointer; white-space:nowrap;">+ AÑADIR</button>
+        </div>
+
+        <!-- Hechizos — solo visible para clases con magia -->
+        <div id="seccion-hechizos" style="display:none; margin-top:16px;">
+          <div class="section-label" style="margin-bottom:10px;">Hechizos</div>
+
+          <!-- Hechizos aprendidos -->
+          <div id="ficha-hechizos" style="margin-bottom:12px; max-height:120px; overflow-y:auto;"></div>
+
+          <!-- Aprender nuevo hechizo -->
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="select-hechizo" style="flex:1;">
+              <option disabled selected>Aprender un hechizo...</option>
+            </select>
+            <button onclick="aprenderHechizo()" style="background:var(--dark2); border:1px solid var(--border); border-radius:4px; padding:8px 12px; color:var(--text-muted); font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px; cursor:pointer; white-space:nowrap;">APRENDER</button>
+          </div>
+          <p id="error-hechizo" class="error-msg"></p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       MAPA DE COMBATE
+       ══════════════════════════════════════ -->
+  <div id="mapa-combate-overlay" class="mapa-combate-hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:999;">
+
+    <div style="background:var(--dark2,#1a1710); border:1px solid var(--border,rgba(201,168,76,0.25)); border-radius:8px; padding:20px; max-width:95vw;">
+
+      <!-- Header -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <span style="font-family:'Cinzel',serif; font-size:14px; color:var(--gold,#c9a84c); letter-spacing:2px;">⚔ MAPA DE COMBATE</span>
+        <div style="display:flex; gap:8px;">
+          <span id="combate-turno" style="font-family:'Cinzel',serif; font-size:11px; color:var(--text-muted,#8a7d5a);"></span>
+          <button id="btn-cerrar-combate" onclick="cerrarMapaCombate()" style="background:none; border:1px solid var(--border,rgba(201,168,76,0.25)); border-radius:4px; padding:4px 10px; color:var(--text-muted,#8a7d5a); font-family:'Cinzel',serif; font-size:9px; cursor:pointer;">CERRAR</button>
+          <button id="btn-fin-combate" onclick="finalizarCombate()" style="display:none; background:none; border:1px solid #c84a4a; border-radius:4px; padding:4px 10px; color:#c84a4a; font-family:'Cinzel',serif; font-size:9px; cursor:pointer;">FIN COMBATE</button>
+        </div>
+      </div>
+
+      <!-- Leyenda -->
+      <div id="leyenda-combate" style="display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap;"></div>
+
+      <!-- Canvas cuadrícula -->
+      <canvas id="canvas-combate" width="600" height="600" style="border:1px solid var(--border,rgba(201,168,76,0.25)); border-radius:4px; cursor:pointer;"></canvas>
+
+      <!-- Info ficha seleccionada -->
+      <div id="info-ficha" style="margin-top:10px; min-height:24px; font-family:'Cinzel',serif; font-size:11px; color:var(--text-muted,#8a7d5a); text-align:center;"></div>
+
+      <!-- Panel vida (solo master) -->
+      <div id="panel-vida-combate" style="display:none; margin-top:10px; background:var(--dark3,#242018); border:1px solid var(--border,rgba(201,168,76,0.25)); border-radius:6px; padding:12px;">
+        <input type="hidden" id="panel-vida-id">
+        <input type="hidden" id="panel-vida-nombre-hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span id="panel-vida-nombre" style="font-family:'Cinzel',serif; font-size:12px; color:var(--gold,#c9a84c);"></span>
+          <span id="panel-vida-actual" style="font-family:'Cinzel',serif; font-size:12px; color:var(--text-muted,#8a7d5a);"></span>
+          <button onclick="cerrarPanelVida()" style="background:none; border:none; color:var(--text-muted,#8a7d5a); cursor:pointer; font-size:14px;">✕</button>
+        </div>
+
+        <!-- Daño y curación -->
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+          <input type="number" id="input-dano" min="0" placeholder="Daño..." style="width:80px; background:var(--dark2,#1a1710); border:1px solid #c84a4a; border-radius:4px; padding:6px; color:#e8dfc8; font-family:'Cinzel',serif; font-size:11px;">
+          <input type="number" id="input-curacion" min="0" placeholder="Curación..." style="width:90px; background:var(--dark2,#1a1710); border:1px solid #4ac87a; border-radius:4px; padding:6px; color:#e8dfc8; font-family:'Cinzel',serif; font-size:11px;">
+          <button onclick="aplicarDano()" style="background:var(--gold,#c9a84c); border:none; border-radius:4px; padding:6px 14px; color:#0f0d0a; font-family:'Cinzel',serif; font-size:10px; font-weight:bold; cursor:pointer; letter-spacing:1px;">APLICAR</button>
+        </div>
+
+        <!-- Tirada del enemigo -->
+        <div style="display:flex; gap:8px; align-items:center; border-top:1px solid var(--border,rgba(201,168,76,0.15)); padding-top:8px;">
+          <select id="select-dado-enemigo" style="background:var(--dark2,#1a1710); border:1px solid var(--border,rgba(201,168,76,0.25)); border-radius:4px; padding:6px; color:#e8dfc8; font-family:'Cinzel',serif; font-size:11px;">
+            <option value="4">d4</option>
+            <option value="6">d6</option>
+            <option value="8">d8</option>
+            <option value="10">d10</option>
+            <option value="12">d12</option>
+            <option value="20" selected>d20</option>
+            <option value="100">d100</option>
+          </select>
+          <input type="text" id="input-motivo-dado" placeholder="Motivo (ataque, daño...)" style="flex:1; background:var(--dark2,#1a1710); border:1px solid var(--border,rgba(201,168,76,0.25)); border-radius:4px; padding:6px; color:#e8dfc8; font-family:'Cinzel',serif; font-size:11px;">
+          <button onclick="tirarDadoEnemigo()" style="background:var(--dark2,#1a1710); border:1px solid var(--gold,#c9a84c); border-radius:4px; padding:6px 12px; color:var(--gold,#c9a84c); font-family:'Cinzel',serif; font-size:10px; font-weight:bold; cursor:pointer; letter-spacing:1px;">[DADO]</button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

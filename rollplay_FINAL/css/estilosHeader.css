@@ -1,0 +1,205 @@
+/* ════════════════════════════════════════
+   HEADER CON MENÚ DESPLEGABLE
+   ════════════════════════════════════════ */
+
+header {
+  background: var(--dark2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 100;
+}
+
+.header-title {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.header-title:hover { color: var(--gold-light, #e8c97a); }
+
+/* ════════════════════════════════════════
+   BOTÓN DE USUARIO
+   ════════════════════════════════════════ */
+
+.header-user-wrapper {
+  position: relative;
+}
+
+.header-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--dark3, #242018);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 6px 14px 6px 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.header-user-btn:hover {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.08);
+}
+
+.header-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--dark2, #1a1710);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.header-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-avatar-inicial {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.header-nombre {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--text, #e8dfc8);
+  letter-spacing: 1px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-chevron {
+  font-size: 10px;
+  color: var(--text-muted, #8a7d5a);
+  transition: transform 0.2s;
+}
+
+.header-user-btn:hover .header-chevron { color: var(--gold); }
+
+/* ════════════════════════════════════════
+   MENÚ DESPLEGABLE
+   ════════════════════════════════════════ */
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  background: var(--dark2, #1a1710);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: all 0.2s;
+  overflow: hidden;
+}
+
+.user-menu.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Info del usuario en el menú */
+.menu-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.menu-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--dark3, #242018);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.menu-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-avatar-inicial {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.menu-nombre {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: var(--text, #e8dfc8);
+  letter-spacing: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Items del menú */
+.menu-items { padding: 6px 0; }
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  color: var(--text-muted, #8a7d5a);
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.menu-item:hover {
+  background: rgba(201,168,76,0.08);
+  color: var(--gold);
+}
+
+.menu-item i { font-size: 15px; }
+
+.menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+.menu-item.danger:hover {
+  background: rgba(200,74,74,0.08);
+  color: var(--danger, #c84a4a);
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Proyecto Roll - Inicio Sesión</title>
+  <script type="text/javascript" src="../js/jquery.js"></script>
+  <script type="text/javascript" src="../js/inicioSesion.js"></script>
+  <link rel="stylesheet" href="../css/estilosRS.css">
+
+<style>
+.password-wrapper { position: relative; }
+.password-wrapper input { padding-right: 44px; width: 100%; }
+.btn-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted, #8a7d5a);
+  font-size: 16px;
+  padding: 0;
+  transition: color 0.2s;
+}
+.btn-eye:hover { color: var(--gold, #c9a84c); }
+</style>
+</head>
+<body>
+
+  <header>
+    <a href="../index.html" class="header-title">⚔ RollpPay</a>
+    <nav>
+      <ul>
+        <li><a href="registro.html">Registrarse</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="card-center">
+    <div class="card">
+
+      <p class="eyebrow">Bienvenido</p>
+      <h1 class="page-title">Iniciar sesión</h1>
+      <p class="page-subtitle">Entra a tu cuenta para continuar tu aventura</p>
+      <div class="divider-h"></div>
+
+      <div class="field">
+        <label class="field-label" for="usuario">Nombre</label>
+        <input type="text" id="usuario" name="usuario" placeholder="Tu nombre de aventurero...">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="contrasena">Contraseña</label>
+        <div class="password-wrapper">
+          <input type="password" id="contrasena" name="contrasena" placeholder="············">
+          <button class="btn-eye" type="button" onclick="togglePassword('contrasena', this)">👁</button>
+        </div>
+      </div>
+
+      <p id="errorLogin" class="error-msg"></p>
+
+      <button type="button" id="boton" class="btn-primary">
+        INICIAR SESIÓN
+      </button>
+
+      <p class="card-link">
+        ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a>
+      </p>
+
+    </div>
+  </div>
+
+
+<script>
+function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (input.type === "password") {
+        input.type = "text";
+        btn.innerHTML = "🙈";
+    } else {
+        input.type = "password";
+        btn.innerHTML = "👁";
+    }
+}
+</script>
+</body>
+</html>

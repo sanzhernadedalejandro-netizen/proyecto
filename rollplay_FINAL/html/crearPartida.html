@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>RollPlay - Crear Partida</title>
+  <script type="text/javascript" src="../js/jquery.js"></script>
+  <script type="text/javascript" src="../js/crearPartida.js"></script>
+  <link rel="stylesheet" href="../css/estilosCrearPartida.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="../css/estilosHeader.css">
+  <script type="text/javascript" src="../js/header.js"></script>
+</head>
+<body>
+
+  <header>
+  <a href="../index.html" class="header-title">⚔ RollPlay</a>
+
+  <div class="header-user-wrapper">
+    <button class="header-user-btn" id="header-user-btn" type="button">
+      <div class="header-avatar">
+        <span class="header-avatar-inicial" id="header-avatar-inicial">?</span>
+        <img id="header-avatar-img" src="" alt="Avatar" style="display:none;">
+      </div>
+      <span class="header-nombre" id="header-nombre">Cargando...</span>
+      <i class="ti ti-chevron-down header-chevron"></i>
+    </button>
+
+    <div class="user-menu" id="user-menu">
+      <div class="menu-user-info">
+        <div class="menu-avatar">
+          <span class="menu-avatar-inicial" id="menu-avatar-inicial">?</span>
+          <img id="menu-avatar-img" src="" alt="Avatar" style="display:none;">
+        </div>
+        <span class="menu-nombre" id="menu-nombre">Cargando...</span>
+      </div>
+      <div class="menu-items">
+        <a class="menu-item" href="cofiguracion.html">
+          <i class="ti ti-settings"></i> Configuración
+        </a>
+        <a class="menu-item" href="registroPartidas.html">
+          <i class="ti ti-layout-grid"></i> Mis partidas
+        </a>
+        <div class="menu-divider"></div>
+        <a class="menu-item danger" href="#" onclick="$.post('../php/cerrarSesion.php', function(){ window.location.href='../index.html'; }); return false;">
+          <i class="ti ti-logout"></i> Cerrar sesión
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <main class="main-crear">
+
+    <span class="eyebrow">Nueva aventura</span>
+    <h1 class="page-title">Crear partida</h1>
+    <p class="page-subtitle">Configura tu campaña y comparte el código con tus jugadores</p>
+    <div class="divider-h"></div>
+
+    <!-- INFORMACIÓN -->
+    <div class="section">
+      <div class="section-label">Información de la campaña</div>
+      <div class="field">
+        <label class="field-label" for="nom_campana">Nombre de la campaña</label>
+        <input type="text" id="nom_campana" placeholder="El nombre de tu aventura..." maxlength="100">
+        <span id="errorNombre" class="field-error"></span>
+      </div>
+      <div class="field">
+        <label class="field-label" for="descripcion">Descripción</label>
+        <textarea id="descripcion" placeholder="Describe brevemente la campaña para tus jugadores..."></textarea>
+      </div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="section">
+      <div class="section-label">Configuración</div>
+      <div class="field">
+        <label class="field-label" for="max_jugadores">Máximo de jugadores</label>
+        <select id="max_jugadores">
+          <option disabled selected>Elige un número</option>
+          <option value="2">2 jugadores</option>
+          <option value="3">3 jugadores</option>
+          <option value="4">4 jugadores</option>
+          <option value="5">5 jugadores</option>
+          <option value="6">6 jugadores</option>
+          <option value="7">7 jugadores</option>
+          <option value="8">8 jugadores</option>
+        </select>
+        <span class="field-hint">Sin contar al master</span>
+        <span id="errorJugadores" class="field-error"></span>
+      </div>
+    </div>
+
+    <!-- CÓDIGO -->
+    <div class="section">
+      <div class="section-label">Código de acceso</div>
+      <div class="codigo-box">
+        <span class="codigo-valor" id="codigo-display">XK9P4R</span>
+        <button class="btn-regenerar" type="button" id="btn-regenerar">↺ Regenerar</button>
+      </div>
+      <input type="hidden" id="codigo_acceso" value="XK9P4R">
+      <p class="codigo-hint">Comparte este código con tus jugadores para que puedan unirse</p>
+    </div>
+
+    <!-- ACCIONES -->
+    <div class="actions">
+      <button class="btn-secondary" type="button" onclick="window.location.href='registroPartidas.html'">
+        Cancelar
+      </button>
+      <button class="btn-primary" type="button" id="btn-crear">Crear partida</button>
+    </div>
+    <p id="error-msg" class="error-msg"></p>
+
+  </main>
+
+</body>
+</html>

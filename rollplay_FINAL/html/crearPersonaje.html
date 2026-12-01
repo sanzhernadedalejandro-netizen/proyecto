@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>RollPlay - Crear Personaje</title>
+  <script type="text/javascript" src="../js/jquery.js"></script>
+  <script type="text/javascript" src="../js/crearPersonaje.js"></script>
+  <link rel="stylesheet" href="../css/estilosCrearPersonaje.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="../css/estilosHeader.css">
+  <script type="text/javascript" src="../js/header.js"></script>
+</head>
+<body>
+
+  <header>
+  <a href="../index.html" class="header-title">⚔ RollPlay</a>
+
+  <div class="header-user-wrapper">
+    <button class="header-user-btn" id="header-user-btn" type="button">
+      <div class="header-avatar">
+        <span class="header-avatar-inicial" id="header-avatar-inicial">?</span>
+        <img id="header-avatar-img" src="" alt="Avatar" style="display:none;">
+      </div>
+      <span class="header-nombre" id="header-nombre">Cargando...</span>
+      <i class="ti ti-chevron-down header-chevron"></i>
+    </button>
+
+    <div class="user-menu" id="user-menu">
+      <div class="menu-user-info">
+        <div class="menu-avatar">
+          <span class="menu-avatar-inicial" id="menu-avatar-inicial">?</span>
+          <img id="menu-avatar-img" src="" alt="Avatar" style="display:none;">
+        </div>
+        <span class="menu-nombre" id="menu-nombre">Cargando...</span>
+      </div>
+      <div class="menu-items">
+        <a class="menu-item" href="cofiguracion.html">
+          <i class="ti ti-settings"></i> Configuración
+        </a>
+        <a class="menu-item" href="registroPartidas.html">
+          <i class="ti ti-layout-grid"></i> Mis partidas
+        </a>
+        <div class="menu-divider"></div>
+        <a class="menu-item danger" href="#" onclick="$.post('../php/cerrarSesion.php', function(){ window.location.href='../index.html'; }); return false;">
+          <i class="ti ti-logout"></i> Cerrar sesión
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <main class="main-crear">
+
+    <span class="eyebrow">Tu aventura comienza</span>
+    <h1 class="page-title">Crear personaje</h1>
+    <p class="page-subtitle">Configura tu personaje y tira los dados para descubrir tus estadísticas</p>
+    <div class="divider-h"></div>
+
+    <!-- INFORMACIÓN BÁSICA -->
+    <div class="section">
+      <div class="section-label">Información básica</div>
+
+      <div class="field">
+        <label class="field-label" for="nombre">Nombre del personaje</label>
+        <input type="text" id="nombre" placeholder="El nombre de tu héroe..." maxlength="100">
+        <span id="errorNombre" class="field-error"></span>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label class="field-label" for="id_raza">Raza</label>
+          <select id="id_raza">
+            <option disabled selected>Elige una raza</option>
+          </select>
+          <span id="errorRaza" class="field-error"></span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="id_clase">Clase</label>
+          <select id="id_clase">
+            <option disabled selected>Elige una clase</option>
+          </select>
+          <span id="errorClase" class="field-error"></span>
+        </div>
+      </div>
+
+      <!-- Arma inicial — aparece al elegir clase -->
+      <div id="campo-arma" style="display:none;" class="arma-box">
+        <div class="field">
+          <label class="field-label" for="select-arma">⚔ Elige tu arma inicial</label>
+          <select id="select-arma">
+            <option disabled selected>Elige tu arma...</option>
+          </select>
+          <span id="errorArma" class="field-error"></span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <div class="field">
+          <label class="field-label" for="id_trasfondo">Trasfondo</label>
+          <select id="id_trasfondo">
+            <option disabled selected>Elige un trasfondo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="id_alineamiento">Alineamiento</label>
+          <select id="id_alineamiento">
+            <option disabled selected>Elige un alineamiento</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="section">
+      <div class="section-label">Estadísticas</div>
+      <p class="field-hint" style="margin-bottom:20px;">
+        Elige tu raza y clase primero, luego pulsa "Tirar dados" para generar tus estadísticas con el método 4d6 descartando el menor más el bono de raza.
+      </p>
+
+      <!-- 6 características en grid 3x2 -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <label class="field-label">Fuerza</label>
+          <input type="number" id="fuerza" value="10" min="1" max="30" readonly>
+          <span class="field-hint" id="detalle-fuerza"></span>
+        </div>
+        <div class="stat-card">
+          <label class="field-label">Destreza</label>
+          <input type="number" id="destreza" value="10" min="1" max="30" readonly>
+          <span class="field-hint" id="detalle-destreza"></span>
+        </div>
+        <div class="stat-card">
+          <label class="field-label">Constitución</label>
+          <input type="number" id="constitucion" value="10" min="1" max="30" readonly>
+          <span class="field-hint" id="detalle-constitucion"></span>
+        </div>
+        <div class="stat-card">
+          <label class="field-label">Inteligencia</label>
+          <input type="number" id="inteligencia" value="10" min="1" max="30" readonly>
+          <span class="field-hint" id="detalle-inteligencia"></span>
+        </div>
+        <div class="stat-card">
+          <label class="field-label">Sabiduría</label>
+          <input type="number" id="sabiduria" value="10" min="1" max="30" readonly>
+          <span class="field-hint" id="detalle-sabiduria"></span>
+        </div>
+        <div class="stat-card">
+          <label class="field-label">Carisma</label>
+          <input type="number" id="carisma" value="10" min="1" max="30" readonly>
+          <span class="field-hint" id="detalle-carisma"></span>
+        </div>
+      </div>
+
+      <!-- Vida, CA y Velocidad -->
+      <div class="combat-grid">
+        <div class="combat-card">
+          <label class="field-label">❤ Vida máxima</label>
+          <input type="number" id="vida_maxima" value="0" readonly>
+        </div>
+        <div class="combat-card">
+          <label class="field-label">🛡 Clase armadura</label>
+          <input type="number" id="clase_armadura" value="10" readonly>
+        </div>
+        <div class="combat-card">
+          <label class="field-label">💨 Velocidad</label>
+          <input type="number" id="velocidad" value="30" readonly>
+        </div>
+      </div>
+
+      <button type="button" id="btn-tirar" class="btn-tirar">
+        🎲 TIRAR DADOS
+      </button>
+      <span id="errorTirada" class="field-error" style="display:block;"></span>
+    </div>
+
+    <!-- ACCIONES -->
+    <div class="actions">
+      <button class="btn-secondary" type="button" onclick="history.back()">Cancelar</button>
+      <button class="btn-primary" type="button" id="btn-crear" disabled>CREAR PERSONAJE</button>
+    </div>
+    <p id="error-msg" class="error-msg"></p>
+
+  </main>
+
+</body>
+</html>

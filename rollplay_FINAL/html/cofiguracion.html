@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>RollPlay - Configuración</title>
+  <script type="text/javascript" src="../js/jquery.js"></script>
+  <script type="text/javascript" src="../js/configuracion.js"></script>
+  <link rel="stylesheet" href="../css/estilosConfiguracion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="../css/estilosHeader.css">
+  <script type="text/javascript" src="../js/header.js"></script>
+
+<style>
+.password-wrapper { position: relative; }
+.password-wrapper input { padding-right: 44px; width: 100%; }
+.btn-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted, #8a7d5a);
+  font-size: 16px;
+  padding: 0;
+  transition: color 0.2s;
+}
+.btn-eye:hover { color: var(--gold, #c9a84c); }
+</style>
+</head>
+<body>
+
+  <header>
+  <a href="../index.html" class="header-title">⚔ RollPlay</a>
+
+  <div class="header-user-wrapper">
+    <button class="header-user-btn" id="header-user-btn" type="button">
+      <div class="header-avatar">
+        <span class="header-avatar-inicial" id="header-avatar-inicial">?</span>
+        <img id="header-avatar-img" src="" alt="Avatar" style="display:none;">
+      </div>
+      <span class="header-nombre" id="header-nombre">Cargando...</span>
+      <i class="ti ti-chevron-down header-chevron"></i>
+    </button>
+
+    <div class="user-menu" id="user-menu">
+      <div class="menu-user-info">
+        <div class="menu-avatar">
+          <span class="menu-avatar-inicial" id="menu-avatar-inicial">?</span>
+          <img id="menu-avatar-img" src="" alt="Avatar" style="display:none;">
+        </div>
+        <span class="menu-nombre" id="menu-nombre">Cargando...</span>
+      </div>
+      <div class="menu-items">
+        <a class="menu-item" href="cofiguracion.html">
+          <i class="ti ti-settings"></i> Configuración
+        </a>
+        <a class="menu-item" href="registroPartidas.html">
+          <i class="ti ti-layout-grid"></i> Mis partidas
+        </a>
+        <div class="menu-divider"></div>
+        <a class="menu-item danger" href="#" onclick="$.post('../php/cerrarSesion.php', function(){ window.location.href='../index.html'; }); return false;">
+          <i class="ti ti-logout"></i> Cerrar sesión
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <main class="main-config">
+
+    <span class="eyebrow">Ajustes</span>
+    <h1 class="page-title">Configuración</h1>
+    <div class="divider-h"></div>
+
+    <div class="config-grid">
+
+      <!-- COLUMNA IZQUIERDA -->
+      <div class="col-left">
+
+        <!-- FOTO DE PERFIL -->
+        <div class="config-card">
+          <div class="config-card-header">
+            <span class="config-card-title">Foto de perfil</span>
+          </div>
+          <div class="config-card-body">
+
+            <div class="avatar-container">
+              <div class="avatar" id="avatar-preview">
+                <span id="avatar-inicial">?</span>
+                <img id="avatar-img" src="" alt="Avatar" style="display:none;">
+              </div>
+              <div class="avatar-info">
+                <p class="avatar-nombre" id="avatar-nombre">Cargando...</p>
+                <p class="avatar-hint">Formatos: JPG, PNG, WEBP. Máx 2MB</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="input-avatar">Nueva foto</label>
+              <input type="file" id="input-avatar" accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <p id="error-avatar" class="error-msg"></p>
+            <p id="ok-avatar" class="ok-msg"></p>
+
+            <div class="field-actions">
+              <button class="btn-primary btn-sm" id="btn-guardar-avatar">GUARDAR FOTO</button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div class="config-card">
+          <div class="config-card-header">
+            <span class="config-card-title">Mis estadísticas</span>
+          </div>
+          <div class="config-card-body">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-valor" id="stat-partidas">-</span>
+                <span class="stat-label">Partidas jugadas</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-valor" id="stat-master">-</span>
+                <span class="stat-label">Veces como master</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-valor" id="stat-personajes">-</span>
+                <span class="stat-label">Personajes creados</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-valor" id="stat-tiradas">-</span>
+                <span class="stat-label">Dados tirados</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COLUMNA DERECHA -->
+      <div class="col-right">
+
+        <!-- CAMBIAR NOMBRE -->
+        <div class="config-card">
+          <div class="config-card-header">
+            <span class="config-card-title">Cambiar nombre</span>
+          </div>
+          <div class="config-card-body">
+
+            <div class="field">
+              <label class="field-label" for="nuevo-nombre">Nuevo nombre</label>
+              <input type="text" id="nuevo-nombre" placeholder="Tu nuevo nombre..." maxlength="100">
+              <span id="errorNombre" class="field-error"></span>
+            </div>
+
+            <p id="error-nombre" class="error-msg"></p>
+            <p id="ok-nombre" class="ok-msg"></p>
+
+            <div class="field-actions">
+              <button class="btn-primary btn-sm" id="btn-guardar-nombre">GUARDAR NOMBRE</button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- CAMBIAR CONTRASEÑA -->
+        <div class="config-card">
+          <div class="config-card-header">
+            <span class="config-card-title">Cambiar contraseña</span>
+          </div>
+          <div class="config-card-body">
+
+            <div class="field">
+              <label class="field-label" for="contrasena-actual">Contraseña actual</label>
+              <div class="password-wrapper"><input type="password" id="contrasena-actual" placeholder="············"><button class="btn-eye" type="button" onclick="togglePassword('contrasena-actual', this)">👁</button></div>
+              <span id="errorActual" class="field-error"></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="contrasena-nueva">Nueva contraseña</label>
+              <div class="password-wrapper"><input type="password" id="contrasena-nueva" placeholder="············"><button class="btn-eye" type="button" onclick="togglePassword('contrasena-nueva', this)">👁</button></div>
+              <span id="errorNueva" class="field-error"></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="contrasena-verificar">Verificar nueva contraseña</label>
+              <div class="password-wrapper"><input type="password" id="contrasena-verificar" placeholder="············"><button class="btn-eye" type="button" onclick="togglePassword('contrasena-verificar', this)">👁</button></div>
+              <span id="errorVerificar" class="field-error"></span>
+            </div>
+
+            <p id="error-contrasena" class="error-msg"></p>
+            <p id="ok-contrasena" class="ok-msg"></p>
+
+            <div class="field-actions">
+              <button class="btn-primary btn-sm" id="btn-guardar-contrasena">CAMBIAR CONTRASEÑA</button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+
+<script>
+function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (input.type === "password") {
+        input.type = "text";
+        btn.innerHTML = "🙈";
+    } else {
+        input.type = "password";
+        btn.innerHTML = "👁";
+    }
+}
+</script>
+</body>
+</html>
